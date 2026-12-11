@@ -440,8 +440,7 @@ class _CenterRow extends StatelessWidget {
     final lines = [
       if (center.placeLabel.isNotEmpty) center.placeLabel,
       if (center.whenLabel.isNotEmpty) center.whenLabel,
-      if (center.distanceKm != null)
-        '${center.distanceKm!.toStringAsFixed(1)} km',
+      if (center.distanceKm != null) formatDistanceMiles(center.distanceKm),
     ];
     final shown = detail ?? center;
 

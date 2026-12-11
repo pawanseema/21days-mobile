@@ -22,5 +22,12 @@ void main() {
     expect(center.placeLabel, 'Santa_Clara_County, California');
     expect(center.whenLabel, 'Thursday · 7:30 PM');
     expect(center.distanceKm, 10.9);
+    expect(formatDistanceMiles(center.distanceKm), '6.8 mi');
+  });
+
+  test('formatDistanceMiles converts km to mi', () {
+    expect(formatDistanceMiles(null), '');
+    expect(formatDistanceMiles(1.60934), '1.0 mi');
+    expect(formatDistanceMiles(42.57), '26.5 mi');
   });
 }

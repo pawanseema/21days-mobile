@@ -87,6 +87,13 @@ class MeditationCenter {
 }
 
 /// `1930` → `7:30 PM`. Empty when the hour is missing.
+/// API distances are km; Upcoming radius and labels use miles.
+String formatDistanceMiles(double? distanceKm) {
+  if (distanceKm == null) return '';
+  const milesToKm = 1.60934;
+  return '${(distanceKm / milesToKm).toStringAsFixed(1)} mi';
+}
+
 String formatCenterTimeHour(int? timeHour) {
   if (timeHour == null) return '';
   final hour = (timeHour ~/ 100).clamp(0, 23);
