@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -15,6 +16,7 @@ import '../../theme/app_theme.dart';
 import '../../utils/layout_breakpoints.dart';
 import '../../utils/live_countdown.dart';
 import '../resources/video_player_screen.dart';
+import 'nearby_centers_section.dart';
 
 /// Live tab — current/upcoming session + recent completed streams (≤72h).
 class LiveScreen extends StatefulWidget {
@@ -255,6 +257,10 @@ class _LiveScreenState extends State<LiveScreen> with WidgetsBindingObserver {
                   )
                   .toList(),
             ),
+          ],
+          if (!kIsWeb) ...[
+            const SizedBox(height: 18),
+            const NearbyCentersSection(),
           ],
         ],
       ),

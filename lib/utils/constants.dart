@@ -52,6 +52,15 @@ class AppConstants {
   /// Shared Wisdom tab topics (`config/wisdom_topics.json` on the backend).
   static const String wisdomTopicsPath = '/api/wisdom/topics';
 
+  /// SY Centers near a lat/lng (`radiusKm` query param).
+  static const String centersNearbyPath = '/api/centers/nearby';
+
+  /// SY Centers matching a city or name (`q` query param).
+  static const String centersSearchPath = '/api/centers/search';
+
+  /// One SY Center detail card.
+  static String centerDetailPath(int id) => '/api/centers/$id';
+
   /// Chroma timestamp chapters for one video.
   static String videoChaptersPath(String videoId) =>
       '/api/videos/${Uri.encodeComponent(videoId)}/chapters';
