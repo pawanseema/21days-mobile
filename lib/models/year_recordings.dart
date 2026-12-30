@@ -121,19 +121,39 @@ class RecordingSession {
   }
 }
 
-/// Latest year playlist from `GET /api/recordings`.
+/// One season chip from `GET /api/recordings` `years`.
+class YearOption {
+  const YearOption({
+    required this.year,
+    required this.title,
+  });
+
+  final int year;
+  final String title;
+
+  factory YearOption.fromJson(Map<String, dynamic> json) {
+    return YearOption(
+      year: (json['year'] is num) ? (json['year'] as num).toInt() : 0,
+      title: (json['title'] ?? '') as String,
+    );
+  }
+}
+
+/// One year playlist from `GET /api/recordings` (`?year=` optional).
 class YearRecordings {
   const YearRecordings({
     required this.year,
     required this.title,
     required this.playlistId,
     required this.sessions,
+    this.years = const [],
   });
 
   final int year;
   final String title;
   final String playlistId;
   final List<RecordingSession> sessions;
+  final List<YearOption> years;
 
   factory YearRecordings.fromJson(Map<String, dynamic> json) {
     final raw = json['sessions'];
@@ -143,11 +163,26 @@ class YearRecordings {
             .map(RecordingSession.fromJson)
             .toList(growable: false)
         : const <RecordingSession>[];
+    final year = (json['year'] is num) ? (json['year'] as num).toInt() : 0;
+    final title = (json['title'] ?? '') as String;
+    final yearsRaw = json['years'];
+    final years = yearsRaw is List
+        ? yearsRaw
+            .whereType<Map<String, dynamic>>()
+            .map(YearOption.fromJson)
+            .where((option) => option.year > 0)
+            .toList(growable: false)
+        : const <YearOption>[];
     return YearRecordings(
-      year: (json['year'] is num) ? (json['year'] as num).toInt() : 0,
-      title: (json['title'] ?? '') as String,
+      year: year,
+      title: title,
       playlistId: (json['playlist_id'] ?? '') as String,
       sessions: sessions,
+      years: years.isNotEmpty
+          ? years
+          : (year > 0
+              ? [YearOption(year: year, title: title)]
+              : const <YearOption>[]),
     );
   }
 }

@@ -9,7 +9,7 @@ import '../../theme/app_theme.dart';
 import '../../utils/layout_breakpoints.dart';
 import '../resources/video_player_screen.dart';
 
-/// Recordings tab — latest year playlist sliced into collapsible sessions.
+/// Recordings tab — year playlist sliced into collapsible sessions.
 class RecordingsScreen extends StatefulWidget {
   const RecordingsScreen({super.key});
 
@@ -44,78 +44,52 @@ class _RecordingsScreenState extends State<RecordingsScreen> {
     );
   }
 
+  Widget _loadingBody(BuildContext context, RecordingsProvider state) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.all(28),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const CircularProgressIndicator(),
+          if (state.loadingHint != null) ...[
+            const SizedBox(height: 16),
+            Text(
+              state.loadingHint!,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = context.watch<RecordingsProvider>();
     final theme = Theme.of(context);
 
-    if (state.isLoading || !state.hasAttemptedLoad) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const CircularProgressIndicator(),
-              if (state.loadingHint != null) ...[
-                const SizedBox(height: 16),
-                Text(
-                  state.loadingHint!,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyMedium,
-                ),
-              ],
-            ],
-          ),
-        ),
-      );
-    }
-
-    if (state.error != null && state.year == null) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                state.error!,
-                style: theme.textTheme.bodyMedium,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 18),
-              ElevatedButton.icon(
-                onPressed: state.refresh,
-                icon: const Icon(Icons.refresh),
-                label: const Text('Retry'),
-              ),
-            ],
-          ),
-        ),
-      );
+    if (!state.hasAttemptedLoad ||
+        (state.isLoading && state.years.isEmpty)) {
+      return Center(child: _loadingBody(context, state));
     }
 
     final year = state.year;
-    final sessions = <RecordingSession>[
-      ...?year?.sessions.where((session) => session.videos.isNotEmpty),
-    ];
+    final sessions = <RecordingSession>[...?year?.sessions];
     sessions.sort((a, b) {
-      final aKey = a.startsAt ?? a.endsAt ?? DateTime.fromMillisecondsSinceEpoch(0);
-      final bKey = b.startsAt ?? b.endsAt ?? DateTime.fromMillisecondsSinceEpoch(0);
+      final aKey =
+          a.startsAt ?? a.endsAt ?? DateTime.fromMillisecondsSinceEpoch(0);
+      final bKey =
+          b.startsAt ?? b.endsAt ?? DateTime.fromMillisecondsSinceEpoch(0);
       return bKey.compareTo(aKey);
     });
-    if (year == null || sessions.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(28),
-          child: Text(
-            'No recordings are configured yet.',
-            style: theme.textTheme.bodyLarge,
-            textAlign: TextAlign.center,
-          ),
-        ),
-      );
-    }
+
+    final heading = year == null
+        ? (state.selectedYear != null
+            ? '${state.selectedYear} recordings'
+            : 'Recordings')
+        : (year.title.isNotEmpty ? year.title : '${year.year} recordings');
 
     return RefreshIndicator(
       onRefresh: state.refresh,
@@ -123,8 +97,27 @@ class _RecordingsScreenState extends State<RecordingsScreen> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
         children: [
+          if (state.years.isNotEmpty) ...[
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (final option in state.years)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: _YearTab(
+                        label: '${option.year}',
+                        selected: option.year == state.selectedYear,
+                        onTap: () => state.selectYear(option.year),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
           Text(
-            year.title.isNotEmpty ? year.title : '${year.year} recordings',
+            heading,
             style: theme.textTheme.headlineSmall,
           ),
           const SizedBox(height: 6),
@@ -133,16 +126,87 @@ class _RecordingsScreenState extends State<RecordingsScreen> {
             style: theme.textTheme.bodyMedium,
           ),
           const SizedBox(height: 16),
-          ...sessions.map(
-            (session) => Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: _SessionTile(
-                session: session,
-                onVideoTap: (video) => _openVideo(context, session, video),
+          if (state.isLoading)
+            _loadingBody(context, state)
+          else if (state.error != null && year == null)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 28),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    state.error!,
+                    style: theme.textTheme.bodyMedium,
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 18),
+                  ElevatedButton.icon(
+                    onPressed: state.refresh,
+                    icon: const Icon(Icons.refresh),
+                    label: const Text('Retry'),
+                  ),
+                ],
               ),
+            )
+          else if (sessions.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 28),
+              child: Text(
+                'No recordings are configured yet.',
+                style: theme.textTheme.bodyLarge,
+                textAlign: TextAlign.center,
+              ),
+            )
+          else
+            for (final session in sessions)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: _SessionTile(
+                  session: session,
+                  onVideoTap: (video) => _openVideo(context, session, video),
+                ),
+              ),
+        ],
+      ),
+    );
+  }
+}
+
+class _YearTab extends StatelessWidget {
+  const _YearTab({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: selected ? context.colors.ink : context.colors.listPanel,
+      borderRadius: BorderRadius.circular(999),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(999),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(
+              color: selected ? context.colors.ink : context.colors.mist,
             ),
           ),
-        ],
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+          child: Text(
+            label,
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  color: selected ? Colors.white : context.colors.ink,
+                  fontWeight: FontWeight.w600,
+                ),
+          ),
+        ),
       ),
     );
   }

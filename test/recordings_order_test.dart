@@ -22,4 +22,32 @@ void main() {
 
     expect(ordered.map((video) => video.videoId), ['new', 'old', 'undated']);
   });
+
+  test('parses years index for recording sub-tabs', () {
+    final year = YearRecordings.fromJson({
+      'year': 2027,
+      'title': '21 Days 2027',
+      'playlist_id': '',
+      'years': [
+        {'year': 2027, 'title': '21 Days 2027'},
+        {'year': 2026, 'title': '21 Days 2026'},
+      ],
+      'sessions': [
+        {
+          'id': '2027-s1',
+          'label': 'Session 1',
+          'video_count': 21,
+          'starts_at': '2027-01-19',
+          'ends_at': '2027-03-30',
+          'videos': [],
+        },
+      ],
+    });
+
+    expect(year.year, 2027);
+    expect(year.years.map((option) => option.year), [2027, 2026]);
+    expect(year.sessions.single.startsAt, DateTime(2027, 1, 19));
+    expect(year.sessions.single.endsAt, DateTime(2027, 3, 30));
+    expect(year.sessions.single.videos, isEmpty);
+  });
 }

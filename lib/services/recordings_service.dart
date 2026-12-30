@@ -17,20 +17,23 @@ class RecordingsService {
   final http.Client _client;
   final String baseUrl;
 
-  /// GET `/api/recordings` — latest year, sessions sliced oldest-first.
+  /// GET `/api/recordings` — newest year by default, or `?year=`.
   Future<YearRecordings> fetchYearRecordings({
+    int? year,
     ApiOnRetry? onRetry,
     ApiOnSlow? onSlow,
   }) {
     return runWithRetries(
-      () => _fetchYearRecordingsOnce(),
+      () => _fetchYearRecordingsOnce(year: year),
       onRetry: onRetry,
       onSlow: onSlow,
     );
   }
 
-  Future<YearRecordings> _fetchYearRecordingsOnce() async {
-    final uri = Uri.parse('$baseUrl${AppConstants.recordingsPath}');
+  Future<YearRecordings> _fetchYearRecordingsOnce({int? year}) async {
+    final uri = Uri.parse('$baseUrl${AppConstants.recordingsPath}').replace(
+      queryParameters: year == null ? null : {'year': '$year'},
+    );
     late final http.Response response;
     try {
       response = await _client
