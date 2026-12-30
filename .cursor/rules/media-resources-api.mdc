@@ -115,7 +115,7 @@ returns the year shell (tabs + session dates, no videos).
         {
           "video_id": "…",
           "title": "…",
-          "published_at": "ISO-8601",
+          "published_at": "ISO-8601 (scheduled go-live; else actual start / publish)",
           "youtube_watch_url": "https://www.youtube.com/watch?v=…",
           "youtube_thumbnail_url": "https://…"
         }
