@@ -5,7 +5,6 @@ import '../../providers/navigation_provider.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_content_width.dart';
 import '../../widgets/chrome_header.dart';
-import '../../widgets/site_notice_banner.dart';
 import '../live/live_screen.dart';
 import '../more/more_screen.dart';
 import '../recordings/recordings_screen.dart';
@@ -38,77 +37,67 @@ class HomeShell extends StatelessWidget {
     final colors = context.colors;
     // Type density is applied in [MaterialApp.builder] (see main.dart).
 
-    return Stack(
-      children: [
-        Scaffold(
-          appBar: ChromeHeader.preferredSizeFor(context),
-          body: IndexedStack(
-            index: index,
-            children: _pages,
-          ),
-          // Column keeps the shelf strip in the nav slot so Scaffold cannot clip
-          // an upward BoxShadow under the opaque body.
-          bottomNavigationBar: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const _ChromeShelfUp(),
-              Material(
-                color: colors.chromeBackground,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      height: 1,
-                      width: double.infinity,
-                      color: colors.ink.withValues(alpha: 0.154),
+    return Scaffold(
+      appBar: ChromeHeader.preferredSizeFor(context),
+      body: IndexedStack(
+        index: index,
+        children: _pages,
+      ),
+      // Column keeps the shelf strip in the nav slot so Scaffold cannot clip
+      // an upward BoxShadow under the opaque body.
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const _ChromeShelfUp(),
+          Material(
+            color: colors.chromeBackground,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  height: 1,
+                  width: double.infinity,
+                  color: colors.ink.withValues(alpha: 0.154),
+                ),
+                BottomNavigationBar(
+                  elevation: 0,
+                  currentIndex: index,
+                  onTap: context.read<NavigationProvider>().setIndex,
+                  items: [
+                    const BottomNavigationBarItem(
+                      icon: Icon(Icons.explore_outlined),
+                      activeIcon: Icon(Icons.explore),
+                      label: 'Explore',
                     ),
-                    BottomNavigationBar(
-                      elevation: 0,
-                      currentIndex: index,
-                      onTap: context.read<NavigationProvider>().setIndex,
-                      items: [
-                        const BottomNavigationBarItem(
-                          icon: Icon(Icons.explore_outlined),
-                          activeIcon: Icon(Icons.explore),
-                          label: 'Explore',
-                        ),
-                        const BottomNavigationBarItem(
-                          icon: Icon(Icons.event_outlined),
-                          activeIcon: Icon(Icons.event),
-                          label: 'Upcoming',
-                        ),
-                        const BottomNavigationBarItem(
-                          icon: Icon(Icons.videocam_outlined),
-                          activeIcon: Icon(Icons.videocam),
-                          label: 'Recordings',
-                        ),
-                        if (NavigationProvider.showWisdomTab)
-                          const BottomNavigationBarItem(
-                            icon: Icon(Icons.auto_awesome_outlined),
-                            activeIcon: Icon(Icons.auto_awesome),
-                            label: 'Wisdom',
-                          ),
-                        if (NavigationProvider.showMoreTab)
-                          const BottomNavigationBarItem(
-                            icon: Icon(Icons.apps_outlined),
-                            activeIcon: Icon(Icons.apps),
-                            label: 'More',
-                          ),
-                      ],
+                    const BottomNavigationBarItem(
+                      icon: Icon(Icons.event_outlined),
+                      activeIcon: Icon(Icons.event),
+                      label: 'Upcoming',
                     ),
+                    const BottomNavigationBarItem(
+                      icon: Icon(Icons.videocam_outlined),
+                      activeIcon: Icon(Icons.videocam),
+                      label: 'Recordings',
+                    ),
+                    if (NavigationProvider.showWisdomTab)
+                      const BottomNavigationBarItem(
+                        icon: Icon(Icons.auto_awesome_outlined),
+                        activeIcon: Icon(Icons.auto_awesome),
+                        label: 'Wisdom',
+                      ),
+                    if (NavigationProvider.showMoreTab)
+                      const BottomNavigationBarItem(
+                        icon: Icon(Icons.apps_outlined),
+                        activeIcon: Icon(Icons.apps),
+                        label: 'More',
+                      ),
                   ],
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-        const Positioned(
-          top: 0,
-          left: 0,
-          right: 0,
-          child: SiteNoticeBanner(),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

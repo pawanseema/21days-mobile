@@ -131,9 +131,11 @@ opens `VideoPlayerScreen` via `RecordingResult`.
 
 ### In-app notices (`GET /api/notices`)
 
-Active banners from `config/notices.json`. Server filters by `starts_at` /
+Active notices from `config/notices.json`. Server filters by `starts_at` /
 `ends_at` (YYYY-MM-DD). Clients show the first notice whose `id` is not
-dismissed locally, then prune stored ids against the payload.
+dismissed locally, then prune stored ids against the payload. Website: in-flow
+banner. Native app: one-time dialog (iPhone, Android, and other devices).
+Dismiss persists the id; the dialog X only closes the session.
 
 ```json
 {

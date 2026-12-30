@@ -20,6 +20,7 @@ import 'utils/constants.dart';
 import 'views/home/home_shell.dart';
 import 'widgets/app_update_notice.dart';
 import 'widgets/chrome_header.dart';
+import 'widgets/site_notice_dialog.dart';
 import 'widgets/notification_deep_link_binder.dart';
 
 Future<void> main() async {
@@ -113,7 +114,9 @@ class TwentyOneDaysApp extends StatelessWidget {
                   child: child ?? const SizedBox.shrink(),
                 );
               },
-              home: const AppUpdateNotice(child: HomeShell()),
+              home: const AppUpdateNotice(
+                child: SiteNoticeDialog(child: HomeShell()),
+              ),
             );
           },
         ),
