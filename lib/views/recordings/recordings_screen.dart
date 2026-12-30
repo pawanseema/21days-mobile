@@ -294,7 +294,7 @@ class _SessionTile extends StatelessWidget {
                   child: Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      'This session has no recordings in the playlist yet.',
+                      'This session has no recordings yet.',
                       style: theme.textTheme.bodyMedium,
                     ),
                   ),

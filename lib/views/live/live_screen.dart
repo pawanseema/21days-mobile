@@ -233,7 +233,7 @@ class _LiveScreenState extends State<LiveScreen> with WidgetsBindingObserver {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 12),
               child: Text(
-                'No recent recordings in the last 72 hours.',
+                'No recent recordings',
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: context.colors.mutedInk,
                 ),
@@ -334,14 +334,6 @@ class _EmptyLiveCard extends StatelessWidget {
             'No live or upcoming session right now',
             textAlign: TextAlign.center,
             style: theme.textTheme.titleLarge?.copyWith(color: context.colors.ink),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'We look ahead 72 hours for the next stream. Pull to refresh.',
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: context.colors.mutedInk,
-            ),
           ),
         ],
       ),
