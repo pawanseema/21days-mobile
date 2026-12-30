@@ -19,6 +19,10 @@ class NearbyCentersSection extends StatefulWidget {
     this.locate,
   });
 
+  /// Shown on the heading info icon. Listings are not a live calendar.
+  static const listingDisclaimer =
+      'Please call the center to confirm the date and time before you go.';
+
   final CentersService? service;
   final Future<({double lat, double lng})?> Function()? locate;
 
@@ -398,6 +402,32 @@ class _NearbyCentersSectionState extends State<NearbyCentersSection> {
   }
 }
 
+class _InPersonInfoTip extends StatelessWidget {
+  const _InPersonInfoTip();
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: NearbyCentersSection.listingDisclaimer,
+      triggerMode: TooltipTriggerMode.tap,
+      waitDuration: Duration.zero,
+      showDuration: const Duration(seconds: 8),
+      preferBelow: true,
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      child: Padding(
+        padding: const EdgeInsets.all(4),
+        child: Icon(
+          Icons.info_outline,
+          size: 18,
+          semanticLabel: 'About in-person listings',
+          color: context.colors.ink.withValues(alpha: 0.65),
+        ),
+      ),
+    );
+  }
+}
+
 class _UpcomingHeading extends StatelessWidget {
   const _UpcomingHeading();
 
@@ -494,7 +524,15 @@ class _CenterRow extends StatelessWidget {
               if (shown.address != null) Text(shown.address!, style: metaStyle),
               if (shown.contactName != null)
                 Text(shown.contactName!, style: metaStyle),
-              if (shown.phone != null) Text(shown.phone!, style: metaStyle),
+              Row(
+                children: [
+                  if (shown.phone != null)
+                    Expanded(child: Text(shown.phone!, style: metaStyle))
+                  else
+                    const Spacer(),
+                  const _InPersonInfoTip(),
+                ],
+              ),
               if (shown.email != null) Text(shown.email!, style: metaStyle),
               if (shown.lat != null && shown.lng != null)
                 Padding(

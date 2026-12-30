@@ -93,6 +93,33 @@ void main() {
     expect(find.text(_cityHint), findsOneWidget);
     expect(find.text(_useLocation), findsNothing);
   });
+
+  testWidgets('disclaimer appears on a center only after Show More', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        NearbyCentersSection(
+          service: _FakeCentersService(
+            nearby: const [
+              MeditationCenter(id: 1, name: 'Pleasanton:East Bay'),
+            ],
+          ),
+          locate: () async => (lat: 37.66, lng: -121.87),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('In-person meetings at nearby Sahaja Yoga Centers'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.byTooltip(NearbyCentersSection.listingDisclaimer), findsNothing);
+
+    await tester.tap(find.text('Show More'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.byTooltip(NearbyCentersSection.listingDisclaimer), findsOneWidget);
+  });
 }
 
 Widget _wrap(Widget child) {
@@ -130,5 +157,18 @@ class _FakeCentersService extends CentersService {
     ApiOnSlow? onSlow,
   }) async {
     return search;
+  }
+
+  @override
+  Future<MeditationCenter> fetchDetail(
+    int id, {
+    ApiOnRetry? onRetry,
+    ApiOnSlow? onSlow,
+  }) async {
+    return MeditationCenter(
+      id: id,
+      name: 'Pleasanton:East Bay',
+      detail: const {'contact_1_phone': '555-0100'},
+    );
   }
 }
