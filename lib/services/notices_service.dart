@@ -23,7 +23,7 @@ class NoticesService {
     final uri = Uri.parse('$baseUrl${AppConstants.noticesPath}');
     final response = await _client
         .get(uri, headers: const {'Accept': 'application/json'})
-        .timeout(const Duration(seconds: 15));
+        .timeout(const Duration(seconds: 45));
     if (response.statusCode != 200) return const [];
     final decoded = jsonDecode(response.body);
     if (decoded is! Map<String, dynamic>) return const [];

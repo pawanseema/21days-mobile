@@ -11,7 +11,6 @@ import 'package:twenty_one_days/views/live/nearby_centers_section.dart';
 
 const _cityHint = 'Find Sahaja Yoga Centers near a city';
 const _useLocation = 'Use my location to see Sahaja Yoga Centers near me';
-const _locationDenied = 'Allow location to find Sahaja Yoga Centers near you.';
 const _retry = 'Retry';
 
 void main() {
@@ -80,7 +79,10 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    expect(find.text(_locationDenied), findsOneWidget);
+    expect(
+      find.textContaining('Allow location to find Sahaja Yoga Centers'),
+      findsOneWidget,
+    );
     expect(find.text(_retry), findsOneWidget);
     expect(find.text(_cityHint), findsOneWidget);
     expect(find.text(_useLocation), findsNothing);

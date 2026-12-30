@@ -53,26 +53,17 @@ class _NearbyCentersSectionState extends State<NearbyCentersSection> {
   final Set<int> _expanded = {};
   final Set<int> _detailLoading = {};
 
-  static const _locationOffMessage =
-      'Turn on location to find Sahaja Yoga Centers near you.';
-  static const _locationDeniedMessage =
-      'Allow location to find Sahaja Yoga Centers near you.';
-  static const _locationBlockedMessage =
-      'Location is blocked. Open Settings, then tap Retry.';
-  static const _locationNoFixMessage =
-      'Could not get your location. Tap Retry to try again.';
-
-  String get _locationMessage {
+  String get _locationMessageBeforeRetry {
     switch (_locationStatus) {
       case CenterLocationStatus.denied:
-        return _locationDeniedMessage;
+        return 'Allow location to find Sahaja Yoga Centers near you, then tap ';
       case CenterLocationStatus.deniedForever:
-        return _locationBlockedMessage;
+        return 'Location is blocked. Open Settings, then tap ';
       case CenterLocationStatus.noFix:
-        return _locationNoFixMessage;
+        return 'Could not get your location, then tap ';
       case CenterLocationStatus.servicesOff:
       case CenterLocationStatus.ok:
-        return _locationOffMessage;
+        return 'Turn on location to find Sahaja Yoga Centers near you, then tap ';
     }
   }
 
@@ -309,23 +300,31 @@ class _NearbyCentersSectionState extends State<NearbyCentersSection> {
         style: mutedStyle,
       );
     } else if (_locationOff) {
-      status = Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(_locationMessage, style: mutedStyle),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton(
-              onPressed: _loading ? null : () => _loadNearby(recoverSettings: true),
-              style: TextButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 4),
-                visualDensity: VisualDensity.compact,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      status = Text.rich(
+        TextSpan(
+          style: mutedStyle,
+          children: [
+            TextSpan(text: _locationMessageBeforeRetry),
+            WidgetSpan(
+              alignment: PlaceholderAlignment.baseline,
+              baseline: TextBaseline.alphabetic,
+              child: GestureDetector(
+                onTap: _loading
+                    ? null
+                    : () => _loadNearby(recoverSettings: true),
+                child: Text(
+                  'Retry',
+                  style: mutedStyle?.copyWith(
+                    color: context.colors.ink,
+                    fontWeight: FontWeight.w800,
+                    decoration: TextDecoration.underline,
+                  ),
+                ),
               ),
-              child: const Text('Retry'),
             ),
-          ),
-        ],
+            const TextSpan(text: '.'),
+          ],
+        ),
       );
     } else if (_error != null) {
       status = Text(_error!, style: mutedStyle);

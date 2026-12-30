@@ -28,6 +28,7 @@ class _SiteNoticeDialogState extends State<SiteNoticeDialog> {
   late final NoticesService _service;
   late final bool _ownsService;
   bool _started = false;
+  int _attempts = 0;
 
   @override
   void initState() {
@@ -73,6 +74,12 @@ class _SiteNoticeDialogState extends State<SiteNoticeDialog> {
       }
     } catch (e) {
       debugPrint('SiteNoticeDialog load failed: $e');
+      if (_attempts < 2 && mounted) {
+        _attempts += 1;
+        _started = false;
+        await Future<void>.delayed(const Duration(seconds: 2));
+        if (mounted) await _maybeShow();
+      }
     }
   }
 
@@ -108,42 +115,50 @@ class _NoticeCard extends StatelessWidget {
     final titleStyle = theme.textTheme.titleLarge?.copyWith(
       color: colors.ink,
       fontWeight: FontWeight.w700,
-      fontSize: (theme.textTheme.titleLarge?.fontSize ?? 20) * 1.15,
+      fontSize: (theme.textTheme.titleLarge?.fontSize ?? 20) * 1.15 * 0.75,
       height: 1.25,
     );
     final bodyStyle = theme.textTheme.bodyLarge?.copyWith(
       color: colors.ink,
       fontWeight: FontWeight.w500,
-      fontSize: (theme.textTheme.bodyLarge?.fontSize ?? 16) * 1.2,
-      height: 1.35,
+      fontSize: (theme.textTheme.bodyLarge?.fontSize ?? 16) * 1.2 * 0.75,
+      height: 1.3,
     );
 
     return Dialog(
       backgroundColor:
           Color.lerp(colors.bannerYellow, Colors.white, 0.5) ?? Colors.white,
       elevation: 6,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 44, vertical: 24),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       child: Stack(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 4),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Padding(
-                  padding: const EdgeInsets.only(right: 28),
+                  padding: const EdgeInsets.only(right: 24),
                   child: Text(notice.title, style: titleStyle),
                 ),
                 if (notice.body.isNotEmpty) ...[
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 6),
                   Text(notice.body, style: bodyStyle),
                 ],
                 Align(
                   alignment: Alignment.centerRight,
                   child: TextButton(
                     onPressed: () => Navigator.pop(context, true),
+                    style: TextButton.styleFrom(
+                      visualDensity: VisualDensity.compact,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                    ),
                     child: const Text('Dismiss'),
                   ),
                 ),
@@ -151,16 +166,16 @@ class _NoticeCard extends StatelessWidget {
             ),
           ),
           Positioned(
-            top: 2,
-            right: 2,
+            top: 0,
+            right: 0,
             child: IconButton(
               tooltip: 'Close',
               icon: const Icon(Icons.close),
-              iconSize: 20,
+              iconSize: 18,
               color: colors.ink,
               visualDensity: VisualDensity.compact,
               padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+              constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
               onPressed: () => Navigator.pop(context, false),
             ),
           ),

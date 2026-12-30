@@ -85,11 +85,16 @@ class _RecordingsScreenState extends State<RecordingsScreen> {
       return bKey.compareTo(aKey);
     });
 
-    final heading = year == null
-        ? (state.selectedYear != null
-            ? '${state.selectedYear} recordings'
-            : 'Recordings')
-        : (year.title.isNotEmpty ? year.title : '${year.year} recordings');
+    final heading = () {
+      if (year != null && year.title.isNotEmpty) return year.title;
+      for (final option in state.years) {
+        if (option.year == state.selectedYear && option.title.isNotEmpty) {
+          return option.title;
+        }
+      }
+      if (state.selectedYear != null) return '${state.selectedYear} recordings';
+      return 'Recordings';
+    }();
 
     return RefreshIndicator(
       onRefresh: state.refresh,
