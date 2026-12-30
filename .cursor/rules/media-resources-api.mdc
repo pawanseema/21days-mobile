@@ -21,6 +21,7 @@ When changing networking, models, or Live/Resources screens, prefer calling thes
 | GET | `/api/live/recent` | Latest completed livestream per channel within ~72h (≤1 each) |
 | GET | `/api/recordings` | Year playlist sliced into sessions (`?year=` optional; default newest). Includes `years` for sub-tabs. |
 | GET | `/api/wisdom/topics` | Static Wisdom tab topics from `config/wisdom_topics.json` |
+| GET | `/api/notices` | Active in-app banners from `config/notices.json` (time-windowed) |
 | GET | `/api/videos/<video_id>/chapters` | Chroma timestamp chapters (empty if not ingested) |
 | POST | `/api/recommendations/daily-meditation` | Today's Meditation: `{ device_id, exclude[] }` → one music section + practice duration |
 | POST | `/search` | `{ "query": string, "top_k"?: int }` → video timestamp sections |
@@ -127,6 +128,28 @@ returns the year shell (tabs + session dates, no videos).
 
 Map in `YearRecordings` / `RecordingSession` / `SessionVideo`. Session video tap
 opens `VideoPlayerScreen` via `RecordingResult`.
+
+### In-app notices (`GET /api/notices`)
+
+Active banners from `config/notices.json`. Server filters by `starts_at` /
+`ends_at` (YYYY-MM-DD). Clients show the first notice whose `id` is not
+dismissed locally, then prune stored ids against the payload.
+
+```json
+{
+  "notices": [
+    {
+      "id": "2027-s1-start",
+      "title": "New session starting soon",
+      "body": "Session 1 of 21 Days 2027 begins Tuesday, January 19.",
+      "cta": "live",
+      "cta_label": "Open Upcoming"
+    }
+  ]
+}
+```
+
+`cta` is optional: `live`, `explore`, `recordings`, or `wisdom`.
 
 ### Wisdom topics (`GET /api/wisdom/topics`)
 

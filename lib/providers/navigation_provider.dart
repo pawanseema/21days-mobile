@@ -55,8 +55,28 @@ class NavigationProvider extends ChangeNotifier {
 
   void openLiveTab() => setIndex(liveTabIndex);
 
+  void openExploreTab() => setIndex(exploreTabIndex);
+
+  void openRecordingsTab() => setIndex(recordingsTabIndex);
+
   void openMoreTab() {
     if (!showMoreTab) return;
     setIndex(moreTabIndex);
+  }
+
+  /// Optional notice CTA: `live`, `explore`, `recordings`, `wisdom`.
+  void openNoticeCta(String? cta) {
+    switch ((cta ?? '').trim().toLowerCase()) {
+      case 'live':
+        openLiveTab();
+      case 'explore':
+        openExploreTab();
+      case 'recordings':
+        openRecordingsTab();
+      case 'wisdom':
+        if (showWisdomTab) setIndex(wisdomTabIndex);
+      default:
+        break;
+    }
   }
 }

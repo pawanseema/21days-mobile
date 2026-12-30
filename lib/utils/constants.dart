@@ -33,6 +33,9 @@ class AppConstants {
   /// Also carries optional `latestIosVersion` / `latestAndroidVersion`.
   static const String uiConfigPath = '/api/ui-config';
 
+  /// Active in-app banners from `config/notices.json`.
+  static const String noticesPath = '/api/notices';
+
   /// App Store page for Explore 21 Days (track id 6807467774).
   static const String iosStoreUrl = 'https://apps.apple.com/app/id6807467774';
 
