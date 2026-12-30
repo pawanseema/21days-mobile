@@ -98,23 +98,32 @@ class _RecordingsScreenState extends State<RecordingsScreen> {
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
         children: [
           if (state.years.isNotEmpty) ...[
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  for (final option in state.years)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: _YearTab(
-                        label: '${option.year}',
-                        selected: option.year == state.selectedYear,
-                        onTap: () => state.selectYear(option.year),
-                      ),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                return SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minWidth: constraints.maxWidth),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        for (var i = 0; i < state.years.length; i++) ...[
+                          if (i > 0) const SizedBox(width: 8),
+                          _YearTab(
+                            label: '${state.years[i].year}',
+                            selected:
+                                state.years[i].year == state.selectedYear,
+                            onTap: () =>
+                                state.selectYear(state.years[i].year),
+                          ),
+                        ],
+                      ],
                     ),
-                ],
-              ),
+                  ),
+                );
+              },
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 6),
           ],
           Text(
             heading,
@@ -185,6 +194,7 @@ class _YearTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final labelStyle = Theme.of(context).textTheme.labelLarge;
     return Material(
       color: selected ? context.colors.ink : context.colors.listPanel,
       borderRadius: BorderRadius.circular(999),
@@ -198,13 +208,15 @@ class _YearTab extends StatelessWidget {
               color: selected ? context.colors.ink : context.colors.mist,
             ),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+          padding: const EdgeInsets.symmetric(horizontal: 10.8, vertical: 3.6),
           child: Text(
             label,
-            style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: selected ? Colors.white : context.colors.ink,
-                  fontWeight: FontWeight.w600,
-                ),
+            style: labelStyle?.copyWith(
+              color: selected ? Colors.white : context.colors.ink,
+              fontWeight: FontWeight.w600,
+              height: 1.1,
+              fontSize: (labelStyle.fontSize ?? 14) * 0.9,
+            ),
           ),
         ),
       ),

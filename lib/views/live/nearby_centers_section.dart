@@ -24,7 +24,7 @@ class NearbyCentersSection extends StatefulWidget {
       'Please call the center to confirm the date and time before you go.';
 
   final CentersService? service;
-  final Future<({double lat, double lng})?> Function()? locate;
+  final Future<CenterLocationResult> Function()? locate;
 
   @override
   State<NearbyCentersSection> createState() => _NearbyCentersSectionState();
@@ -44,6 +44,7 @@ class _NearbyCentersSectionState extends State<NearbyCentersSection> {
   bool _open = false;
   bool _loading = false;
   bool _locationOff = false;
+  CenterLocationStatus _locationStatus = CenterLocationStatus.servicesOff;
   String? _error;
   String? _cityQuery;
   List<MeditationCenter> _centers = const [];
@@ -54,6 +55,26 @@ class _NearbyCentersSectionState extends State<NearbyCentersSection> {
 
   static const _locationOffMessage =
       'Turn on location to find Sahaja Yoga Centers near you.';
+  static const _locationDeniedMessage =
+      'Allow location to find Sahaja Yoga Centers near you.';
+  static const _locationBlockedMessage =
+      'Location is blocked. Open Settings, then tap Retry.';
+  static const _locationNoFixMessage =
+      'Could not get your location. Tap Retry to try again.';
+
+  String get _locationMessage {
+    switch (_locationStatus) {
+      case CenterLocationStatus.denied:
+        return _locationDeniedMessage;
+      case CenterLocationStatus.deniedForever:
+        return _locationBlockedMessage;
+      case CenterLocationStatus.noFix:
+        return _locationNoFixMessage;
+      case CenterLocationStatus.servicesOff:
+      case CenterLocationStatus.ok:
+        return _locationOffMessage;
+    }
+  }
 
   bool get _showingCity => _cityQuery != null && _cityQuery!.trim().isNotEmpty;
 
@@ -61,8 +82,7 @@ class _NearbyCentersSectionState extends State<NearbyCentersSection> {
 
   bool get _showCitySearch => !_nearbyLookupInProgress;
 
-  bool get _showUseLocation =>
-      !_nearbyLookupInProgress && (_locationOff || _showingCity);
+  bool get _showUseLocation => !_nearbyLookupInProgress && _showingCity;
 
   @override
   void dispose() {
@@ -92,7 +112,7 @@ class _NearbyCentersSectionState extends State<NearbyCentersSection> {
     }
   }
 
-  Future<void> _loadNearby() async {
+  Future<void> _loadNearby({bool recoverSettings = false}) async {
     if (_loading) return;
     setState(() {
       _loading = true;
@@ -100,25 +120,27 @@ class _NearbyCentersSectionState extends State<NearbyCentersSection> {
       _locationOff = false;
       _cityQuery = null;
     });
-    await _fetchNearby();
+    await _fetchNearby(recoverSettings: recoverSettings);
   }
 
-  Future<void> _fetchNearby() async {
+  Future<void> _fetchNearby({bool recoverSettings = false}) async {
     try {
-      final locate = widget.locate ?? currentCenterLocation;
-      final location = await locate();
+      final result = widget.locate != null
+          ? await widget.locate!()
+          : await currentCenterLocation(recoverSettings: recoverSettings);
       if (!mounted) return;
-      if (location == null) {
+      if (!result.hasFix) {
         setState(() {
           _loading = false;
           _locationOff = true;
+          _locationStatus = result.status;
           _centers = const [];
         });
         return;
       }
       final centers = await _service.fetchNearby(
-        lat: location.lat,
-        lng: location.lng,
+        lat: result.lat!,
+        lng: result.lng!,
       );
       if (!mounted) return;
       setState(() {
@@ -287,7 +309,24 @@ class _NearbyCentersSectionState extends State<NearbyCentersSection> {
         style: mutedStyle,
       );
     } else if (_locationOff) {
-      status = Text(_locationOffMessage, style: mutedStyle);
+      status = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(_locationMessage, style: mutedStyle),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              onPressed: _loading ? null : () => _loadNearby(recoverSettings: true),
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 4),
+                visualDensity: VisualDensity.compact,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: const Text('Retry'),
+            ),
+          ),
+        ],
+      );
     } else if (_error != null) {
       status = Text(_error!, style: mutedStyle);
     } else if (_showingCity && _centers.isEmpty) {
@@ -389,7 +428,8 @@ class _NearbyCentersSectionState extends State<NearbyCentersSection> {
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton(
-                onPressed: _loading ? null : _loadNearby,
+                onPressed:
+                    _loading ? null : () => _loadNearby(recoverSettings: true),
                 child: const Text(
                   'Use my location to see Sahaja Yoga Centers near me',
                 ),

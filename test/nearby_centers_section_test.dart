@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:twenty_one_days/models/meditation_center.dart';
+import 'package:twenty_one_days/services/center_location.dart';
 import 'package:twenty_one_days/services/centers_service.dart';
 import 'package:twenty_one_days/utils/api_retry.dart';
 import 'package:twenty_one_days/theme/app_palette.dart';
@@ -10,11 +11,12 @@ import 'package:twenty_one_days/views/live/nearby_centers_section.dart';
 
 const _cityHint = 'Find Sahaja Yoga Centers near a city';
 const _useLocation = 'Use my location to see Sahaja Yoga Centers near me';
-const _locationOff = 'Turn on location to find Sahaja Yoga Centers near you.';
+const _locationDenied = 'Allow location to find Sahaja Yoga Centers near you.';
+const _retry = 'Retry';
 
 void main() {
   testWidgets('hides city search while nearby lookup is running', (tester) async {
-    final gps = Completer<({double lat, double lng})?>();
+    final gps = Completer<CenterLocationResult>();
     final service = _FakeCentersService(
       nearby: const [
         MeditationCenter(id: 1, name: 'Pleasanton:East Bay'),
@@ -37,7 +39,7 @@ void main() {
     expect(find.text(_cityHint), findsNothing);
     expect(find.text(_useLocation), findsNothing);
 
-    gps.complete((lat: 37.66, lng: -121.87));
+    gps.complete(const CenterLocationResult.ok(37.66, -121.87));
     await tester.pump();
     await tester.pump();
 
@@ -50,7 +52,7 @@ void main() {
     tester,
   ) async {
     var locateCalls = 0;
-    final secondGps = Completer<({double lat, double lng})?>();
+    final secondGps = Completer<CenterLocationResult>();
     final service = _FakeCentersService(
       nearby: const [
         MeditationCenter(id: 1, name: 'Pleasanton:East Bay'),
@@ -63,7 +65,11 @@ void main() {
           service: service,
           locate: () async {
             locateCalls += 1;
-            if (locateCalls == 1) return null;
+            if (locateCalls == 1) {
+              return const CenterLocationResult.fail(
+                CenterLocationStatus.denied,
+              );
+            }
             return secondGps.future;
           },
         ),
@@ -74,18 +80,19 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    expect(find.text(_locationOff), findsOneWidget);
+    expect(find.text(_locationDenied), findsOneWidget);
+    expect(find.text(_retry), findsOneWidget);
     expect(find.text(_cityHint), findsOneWidget);
-    expect(find.text(_useLocation), findsOneWidget);
+    expect(find.text(_useLocation), findsNothing);
 
-    await tester.tap(find.text(_useLocation));
+    await tester.tap(find.text(_retry));
     await tester.pump();
 
     expect(find.text('Finding Sahaja Yoga Centers near you…'), findsOneWidget);
     expect(find.text(_cityHint), findsNothing);
     expect(locateCalls, 2);
 
-    secondGps.complete((lat: 37.66, lng: -121.87));
+    secondGps.complete(const CenterLocationResult.ok(37.66, -121.87));
     await tester.pump();
     await tester.pump();
 
@@ -103,7 +110,7 @@ void main() {
               MeditationCenter(id: 1, name: 'Pleasanton:East Bay'),
             ],
           ),
-          locate: () async => (lat: 37.66, lng: -121.87),
+          locate: () async => const CenterLocationResult.ok(37.66, -121.87),
         ),
       ),
     );
