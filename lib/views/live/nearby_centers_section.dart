@@ -53,6 +53,13 @@ class _NearbyCentersSectionState extends State<NearbyCentersSection> {
 
   bool get _showingCity => _cityQuery != null && _cityQuery!.trim().isNotEmpty;
 
+  bool get _nearbyLookupInProgress => _loading && !_showingCity;
+
+  bool get _showCitySearch => !_nearbyLookupInProgress;
+
+  bool get _showUseLocation =>
+      !_nearbyLookupInProgress && (_locationOff || _showingCity);
+
   @override
   void dispose() {
     _cityController.dispose();
@@ -62,10 +69,22 @@ class _NearbyCentersSectionState extends State<NearbyCentersSection> {
   }
 
   Future<void> _toggleSection() async {
-    final next = !_open;
-    setState(() => _open = next);
-    if (next && !_showingCity && _centers.isEmpty && !_loading) {
-      await _loadNearby();
+    if (_open) {
+      setState(() => _open = false);
+      return;
+    }
+    final startNearby = !_showingCity && _centers.isEmpty && !_loading;
+    setState(() {
+      _open = true;
+      if (startNearby) {
+        _loading = true;
+        _error = null;
+        _locationOff = false;
+        _cityQuery = null;
+      }
+    });
+    if (startNearby) {
+      await _fetchNearby();
     }
   }
 
@@ -77,6 +96,10 @@ class _NearbyCentersSectionState extends State<NearbyCentersSection> {
       _locationOff = false;
       _cityQuery = null;
     });
+    await _fetchNearby();
+  }
+
+  Future<void> _fetchNearby() async {
     try {
       final locate = widget.locate ?? currentCenterLocation;
       final location = await locate();
@@ -298,64 +321,66 @@ class _NearbyCentersSectionState extends State<NearbyCentersSection> {
                 onMaps: () => _openMaps(_detailCache[center.id] ?? center),
               ),
           ],
-          const SizedBox(height: 10),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _cityController,
-                  textInputAction: TextInputAction.search,
-                  onSubmitted: _searchCity,
-                  onEditingComplete: () =>
-                      _searchCity(_cityController.text),
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    fontSize: AppLayout.fontSize(context, 16),
-                  ),
-                  decoration: InputDecoration(
-                    hintText: 'Find Sahaja Yoga Centers near a city',
-                    prefixIcon: Icon(
-                      Icons.search,
-                      size: AppLayout.fontSize(context, 22),
+          if (_showCitySearch) ...[
+            const SizedBox(height: 10),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _cityController,
+                    textInputAction: TextInputAction.search,
+                    onSubmitted: _searchCity,
+                    onEditingComplete: () =>
+                        _searchCity(_cityController.text),
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      fontSize: AppLayout.fontSize(context, 16),
+                    ),
+                    decoration: InputDecoration(
+                      hintText: 'Find Sahaja Yoga Centers near a city',
+                      prefixIcon: Icon(
+                        Icons.search,
+                        size: AppLayout.fontSize(context, 22),
+                      ),
                     ),
                   ),
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: Text(
-                  'within',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: context.colors.mutedInk,
-                    fontWeight: FontWeight.w700,
-                    fontSize: AppLayout.fontSize(context, 14),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: Text(
+                    'within',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: context.colors.mutedInk,
+                      fontWeight: FontWeight.w700,
+                      fontSize: AppLayout.fontSize(context, 14),
+                    ),
                   ),
                 ),
-              ),
-              SizedBox(
-                width: 92,
-                child: TextField(
-                  controller: _radiusController,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  textInputAction: TextInputAction.search,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                  ],
-                  onSubmitted: (_) => _searchCity(_cityController.text),
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    fontSize: AppLayout.fontSize(context, 16),
-                  ),
-                  decoration: const InputDecoration(
-                    hintText: '50',
-                    suffixText: 'mi',
+                SizedBox(
+                  width: 92,
+                  child: TextField(
+                    controller: _radiusController,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    textInputAction: TextInputAction.search,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                    ],
+                    onSubmitted: (_) => _searchCity(_cityController.text),
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      fontSize: AppLayout.fontSize(context, 16),
+                    ),
+                    decoration: const InputDecoration(
+                      hintText: '50',
+                      suffixText: 'mi',
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
-          if (_showingCity) ...[
+              ],
+            ),
+          ],
+          if (_showUseLocation) ...[
             const SizedBox(height: 10),
             Align(
               alignment: Alignment.centerLeft,

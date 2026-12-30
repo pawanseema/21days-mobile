@@ -1,0 +1,134 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:twenty_one_days/models/meditation_center.dart';
+import 'package:twenty_one_days/services/centers_service.dart';
+import 'package:twenty_one_days/utils/api_retry.dart';
+import 'package:twenty_one_days/theme/app_palette.dart';
+import 'package:twenty_one_days/views/live/nearby_centers_section.dart';
+
+const _cityHint = 'Find Sahaja Yoga Centers near a city';
+const _useLocation = 'Use my location to see Sahaja Yoga Centers near me';
+const _locationOff = 'Turn on location to find Sahaja Yoga Centers near you.';
+
+void main() {
+  testWidgets('hides city search while nearby lookup is running', (tester) async {
+    final gps = Completer<({double lat, double lng})?>();
+    final service = _FakeCentersService(
+      nearby: const [
+        MeditationCenter(id: 1, name: 'Pleasanton:East Bay'),
+      ],
+    );
+
+    await tester.pumpWidget(
+      _wrap(
+        NearbyCentersSection(
+          service: service,
+          locate: () => gps.future,
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('In-person meetings at nearby Sahaja Yoga Centers'));
+    await tester.pump();
+
+    expect(find.text('Finding Sahaja Yoga Centers near you…'), findsOneWidget);
+    expect(find.text(_cityHint), findsNothing);
+    expect(find.text(_useLocation), findsNothing);
+
+    gps.complete((lat: 37.66, lng: -121.87));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Sahaja Yoga Centers near me'), findsOneWidget);
+    expect(find.text(_cityHint), findsOneWidget);
+    expect(find.text(_useLocation), findsNothing);
+  });
+
+  testWidgets('shows city search and a nearby retry when location is denied', (
+    tester,
+  ) async {
+    var locateCalls = 0;
+    final secondGps = Completer<({double lat, double lng})?>();
+    final service = _FakeCentersService(
+      nearby: const [
+        MeditationCenter(id: 1, name: 'Pleasanton:East Bay'),
+      ],
+    );
+
+    await tester.pumpWidget(
+      _wrap(
+        NearbyCentersSection(
+          service: service,
+          locate: () async {
+            locateCalls += 1;
+            if (locateCalls == 1) return null;
+            return secondGps.future;
+          },
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('In-person meetings at nearby Sahaja Yoga Centers'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text(_locationOff), findsOneWidget);
+    expect(find.text(_cityHint), findsOneWidget);
+    expect(find.text(_useLocation), findsOneWidget);
+
+    await tester.tap(find.text(_useLocation));
+    await tester.pump();
+
+    expect(find.text('Finding Sahaja Yoga Centers near you…'), findsOneWidget);
+    expect(find.text(_cityHint), findsNothing);
+    expect(locateCalls, 2);
+
+    secondGps.complete((lat: 37.66, lng: -121.87));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Sahaja Yoga Centers near me'), findsOneWidget);
+    expect(find.text(_cityHint), findsOneWidget);
+    expect(find.text(_useLocation), findsNothing);
+  });
+}
+
+Widget _wrap(Widget child) {
+  return MaterialApp(
+    theme: ThemeData(
+      useMaterial3: true,
+      extensions: const <ThemeExtension<dynamic>>[AppPalette.skyYellow],
+    ),
+    home: Scaffold(body: child),
+  );
+}
+
+class _FakeCentersService extends CentersService {
+  _FakeCentersService({this.nearby = const [], this.search = const []});
+
+  final List<MeditationCenter> nearby;
+  final List<MeditationCenter> search;
+
+  @override
+  Future<List<MeditationCenter>> fetchNearby({
+    required double lat,
+    required double lng,
+    double radiusKm = CentersService.defaultRadiusKm,
+    ApiOnRetry? onRetry,
+    ApiOnSlow? onSlow,
+  }) async {
+    return nearby;
+  }
+
+  @override
+  Future<List<MeditationCenter>> fetchSearch({
+    required String query,
+    double radiusKm = CentersService.defaultRadiusKm,
+    ApiOnRetry? onRetry,
+    ApiOnSlow? onSlow,
+  }) async {
+    return search;
+  }
+}
