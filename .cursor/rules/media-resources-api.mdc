@@ -19,7 +19,7 @@ When changing networking, models, or Live/Resources screens, prefer calling thes
 | GET | `/health` | `{ "status": "healthy" }` |
 | GET | `/api/live/sessions` | Next/current session; URLs from `config/live_sessions.json` |
 | GET | `/api/live/recent` | Latest completed livestream per channel within ~72h (≤1 each) |
-| GET | `/api/recordings` | Year playlist sliced into sessions (`?year=` optional; default newest). Includes `years` for sub-tabs. |
+| GET | `/api/recordings` | Year playlist sliced into sessions (`?year=` optional; default newest year with a playlist id). Includes `years` for sub-tabs. |
 | GET | `/api/wisdom/topics` | Static Wisdom tab topics from `config/wisdom_topics.json` |
 | GET | `/api/notices` | Active in-app banners from `config/notices.json` (time-windowed) |
 | GET | `/api/videos/<video_id>/chapters` | Chroma timestamp chapters (empty if not ingested) |
@@ -89,8 +89,9 @@ Edit channels / Zoom in backend `config/live_sessions.json` — not hardcoded in
 
 ### Year recordings (`GET /api/recordings`)
 
-Newest `year` in `config/year_playlists.json` by default, or `?year=2026` for an
-older season. Playlist items are sorted oldest-first and sliced by each
+Default is the newest year in `config/year_playlists.json` that has a
+`playlist_id` (older apps have no year picker). `?year=2027` still loads an
+upcoming empty season. Playlist items are sorted oldest-first and sliced by each
 session’s `video_count` (split sessions like 3A+3B share 21). Session
 `starts_at` / `ends_at` come from static `start_date` / `end_date` in that
 config (YYYY-MM-DD), not from YouTube publish times. Empty `playlist_id` still

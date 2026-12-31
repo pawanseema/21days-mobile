@@ -17,7 +17,7 @@ class RecordingsService {
   final http.Client _client;
   final String baseUrl;
 
-  /// GET `/api/recordings` — newest year by default, or `?year=`.
+  /// GET `/api/recordings` — newest year with a playlist by default, or `?year=`.
   Future<YearRecordings> fetchYearRecordings({
     int? year,
     ApiOnRetry? onRetry,
