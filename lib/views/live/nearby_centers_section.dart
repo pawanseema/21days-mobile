@@ -493,7 +493,7 @@ class _UpcomingHeading extends StatelessWidget {
         const SizedBox(width: 8),
         Flexible(
           child: Text(
-            'In-person meetings at nearby Sahaja Yoga Centers',
+            'Nearby in-person meetings',
             style: style,
           ),
         ),

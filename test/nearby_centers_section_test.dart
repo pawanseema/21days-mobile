@@ -31,7 +31,7 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('In-person meetings at nearby Sahaja Yoga Centers'));
+    await tester.tap(find.text('Nearby in-person meetings'));
     await tester.pump();
 
     expect(find.text('Finding Sahaja Yoga Centers near you…'), findsOneWidget);
@@ -75,7 +75,7 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('In-person meetings at nearby Sahaja Yoga Centers'));
+    await tester.tap(find.text('Nearby in-person meetings'));
     await tester.pump();
     await tester.pump();
 
@@ -117,7 +117,7 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('In-person meetings at nearby Sahaja Yoga Centers'));
+    await tester.tap(find.text('Nearby in-person meetings'));
     await tester.pump();
     await tester.pump();
 
